@@ -20,7 +20,13 @@ class SdkErrorBoundary extends Component<{ children: ReactNode }, { error: strin
   }
 }
 
-const client = new AiConnect({ appName: 'AI Connect Developer Studio' });
+const createClientSafe = () => {
+  try {
+    return new AiConnect({ appName: 'AI Connect Developer Studio' });
+  } catch {
+    return null;
+  }
+};
 
 const PRESETS = [
   {
@@ -41,6 +47,7 @@ const PRESETS = [
 ];
 
 export default function App() {
+  const [client] = useState(createClientSafe);
   const chatRef = useRef<AiModuleHandle>(null);
   const [activeTab, setActiveTab] = useState<'react' | 'node' | 'mcp'>('react');
 
@@ -50,10 +57,8 @@ export default function App() {
     mcp: `// Connect any local or remote MCP server to expose tools\n// directly inside the visitor's AI Connect chat session.`,
   };
 
-  return (
-    <SdkErrorBoundary>
-      <AiConnectProvider client={client}>
-      <div style={{ minHeight: '100vh', background: '#0b0f17', color: '#e6edf3', fontFamily: 'system-ui, -apple-system, sans-serif', padding: '40px 24px' }}>
+  const content = (
+    <div style={{ minHeight: '100vh', background: '#0b0f17', color: '#e6edf3', fontFamily: 'system-ui, -apple-system, sans-serif', padding: '40px 24px' }}>
         <div style={{ maxWidth: 880, margin: '0 auto' }}>
           <div style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 999, background: '#162032', color: '#58a6ff', fontSize: 12, fontWeight: 600, marginBottom: 14 }}>
             Built with @tensorpass/aiconnect-react
@@ -117,9 +122,20 @@ export default function App() {
           </div>
         </div>
       </div>
+  );
 
-      <AiChatPanel ref={chatRef} title="AI Connect Studio" />
-      </AiConnectProvider>
-    </SdkErrorBoundary>
+  return (
+    <>
+      {client ? (
+        <SdkErrorBoundary>
+          <AiConnectProvider client={client}>
+            {content}
+            <AiChatPanel ref={chatRef} title="AI Connect Studio" />
+          </AiConnectProvider>
+        </SdkErrorBoundary>
+      ) : (
+        content
+      )}
+    </>
   );
 }
