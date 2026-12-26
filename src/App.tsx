@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
+import { AiConnect } from '@tensorpass/aiconnect';
 import { AiConnectProvider, AiChatPanel, type AiModuleHandle } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
+
+const client = new AiConnect({ appName: 'AI Connect Developer Studio' });
 
 const PRESETS = [
   {
@@ -31,10 +34,7 @@ export default function App() {
   };
 
   return (
-    <AiConnectProvider
-      appName="AI Connect Developer Studio"
-      instructions="You are a senior SDK & AI Systems architect helping developers integrate @tensorpass/aiconnect. Be concise, technical, and provide copy-ready code."
-    >
+    <AiConnectProvider client={client}>
       <div style={{ minHeight: '100vh', background: '#0b0f17', color: '#e6edf3', fontFamily: 'system-ui, -apple-system, sans-serif', padding: '40px 24px' }}>
         <div style={{ maxWidth: 880, margin: '0 auto' }}>
           <div style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 999, background: '#162032', color: '#58a6ff', fontSize: 12, fontWeight: 600, marginBottom: 14 }}>
