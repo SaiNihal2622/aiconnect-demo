@@ -126,15 +126,13 @@ export default function App() {
 
   return (
     <>
-      {client ? (
+      {content}
+      {client && (
         <SdkErrorBoundary>
           <AiConnectProvider client={client}>
-            {content}
-            <AiChatPanel ref={chatRef} title="AI Connect Studio" />
+            <AiChatPanel ref={chatRef} title="AI Connect Studio" sources={[]} />
           </AiConnectProvider>
         </SdkErrorBoundary>
-      ) : (
-        content
       )}
     </>
   );
