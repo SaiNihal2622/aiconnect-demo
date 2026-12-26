@@ -1,7 +1,24 @@
-import { useRef, useState } from 'react';
+import { Component, useRef, useState, type ReactNode } from 'react';
 import { AiConnect } from '@tensorpass/aiconnect';
 import { AiConnectProvider, AiChatPanel, type AiModuleHandle } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
+
+class SdkErrorBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
+  state = { error: null as string | null };
+  static getDerivedStateFromError(err: Error) {
+    return { error: err.message };
+  }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 16, background: '#1f2937', color: '#fca5a5', borderRadius: 8, marginTop: 16 }}>
+          AI Connect SDK Notice: {this.state.error}
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const client = new AiConnect({ appName: 'AI Connect Developer Studio' });
 
@@ -34,7 +51,8 @@ export default function App() {
   };
 
   return (
-    <AiConnectProvider client={client}>
+    <SdkErrorBoundary>
+      <AiConnectProvider client={client}>
       <div style={{ minHeight: '100vh', background: '#0b0f17', color: '#e6edf3', fontFamily: 'system-ui, -apple-system, sans-serif', padding: '40px 24px' }}>
         <div style={{ maxWidth: 880, margin: '0 auto' }}>
           <div style={{ display: 'inline-block', padding: '4px 12px', borderRadius: 999, background: '#162032', color: '#58a6ff', fontSize: 12, fontWeight: 600, marginBottom: 14 }}>
@@ -101,6 +119,7 @@ export default function App() {
       </div>
 
       <AiChatPanel ref={chatRef} title="AI Connect Studio" />
-    </AiConnectProvider>
+      </AiConnectProvider>
+    </SdkErrorBoundary>
   );
 }
